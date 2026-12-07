@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAJElEQVR4nGNQQwMMZAr8//8fReA/HOBSQawtUH3YDUVXQalfAJwOQSH6eY8kAAAAAElFTkSuQmCC">
-  <title>你的生意，真的需要那麼多粉絲嗎？｜直播現場計算器</title>
+  <title>你的生意，真的需要那麼多粉絲嗎？｜直播計算機</title>
   <style>
     :root {
       --paper: #f4f4f4;
@@ -161,6 +161,12 @@
       border-top: 1px solid var(--line);
     }
 
+    .rate-guide {
+      margin-bottom: .25rem;
+      color: var(--muted);
+      font-size: .875rem;
+    }
+
     .field {
       display: grid;
       grid-template-areas: "label slider number";
@@ -274,12 +280,6 @@
       color: var(--error-ink);
       font-size: .875rem;
       font-weight: 700;
-    }
-
-    .rounding {
-      color: var(--soft-white);
-      font-size: .875rem;
-      text-align: right;
     }
 
     .first-steps {
@@ -473,7 +473,7 @@
 
       .number-field input { font-size: 1rem; }
 
-      .first-steps dt, .first-steps dd > span, .rounding, .reach-note {
+      .first-steps dt, .first-steps dd > span, .reach-note {
         font-size: .8125rem;
       }
 
@@ -489,23 +489,23 @@
 </head>
 <body>
   <main class="page">
-    <header class="masthead">直播現場計算器</header>
+    <header class="masthead">直播計算機</header>
 
     <div class="intro">
       <h1>你的生意，真的需要<span>那麼多粉絲嗎？</span></h1>
-      <p>拖動拉桿試算，也可直接輸入金額與轉換率。</p>
+      <p>拉一拉，看看要有多少人看到你的內容。也可以直接改數字。</p>
     </div>
 
     <div class="calculator">
       <form id="assumptions-form" class="inputs" aria-labelledby="inputs-title" autocomplete="off">
         <div class="panel-heading">
-          <h2 id="inputs-title">輸入條件</h2>
-          <button class="reset" id="reset-values" type="button">重設預設值</button>
+          <h2 id="inputs-title">改這些數字</h2>
+          <button class="reset" id="reset-values" type="button">回到原本的數字</button>
         </div>
 
         <div class="fields">
           <div class="field">
-            <label for="revenue" id="revenue-label">月營收目標</label>
+            <label for="revenue" id="revenue-label">一個月想賣多少錢</label>
             <input class="slider" id="revenue-slider" type="range" min="0" max="1000000" step="10000" value="300000" aria-labelledby="revenue-label">
             <div class="number-field">
               <input id="revenue" type="text" inputmode="decimal" value="300,000" aria-describedby="revenue-unit">
@@ -513,7 +513,7 @@
             </div>
           </div>
           <div class="field">
-            <label for="price" id="price-label">單筆成交金額</label>
+            <label for="price" id="price-label">賣一次收多少錢</label>
             <input class="slider" id="price-slider" type="range" min="1000" max="200000" step="1000" value="60000" aria-labelledby="price-label">
             <div class="number-field">
               <input id="price" type="text" inputmode="decimal" value="60,000" aria-describedby="price-unit">
@@ -523,69 +523,70 @@
         </div>
 
         <div class="fields">
+          <p class="rate-guide" id="rate-guide">20% 就是每 100 人裡有 20 人。</p>
           <div class="field">
-            <label for="close-rate" id="close-label">有效諮詢成交率</label>
-            <input class="slider" id="close-slider" type="range" min="1" max="100" step="1" value="20" aria-labelledby="close-label">
+            <label for="close-rate" id="close-label">聊過後會買</label>
+            <input class="slider" id="close-slider" type="range" min="1" max="100" step="1" value="20" aria-labelledby="close-label" aria-describedby="rate-guide">
             <div class="number-field">
-              <input id="close-rate" type="text" inputmode="decimal" value="20" aria-describedby="close-unit">
+              <input id="close-rate" type="text" inputmode="decimal" value="20" aria-describedby="close-unit rate-guide">
               <span id="close-unit">%</span>
             </div>
           </div>
           <div class="field">
-            <label for="consult-rate" id="consult-label">詢問轉有效諮詢率</label>
-            <input class="slider" id="consult-slider" type="range" min="1" max="100" step="1" value="25" aria-labelledby="consult-label">
+            <label for="consult-rate" id="consult-label">來問後會接著聊</label>
+            <input class="slider" id="consult-slider" type="range" min="1" max="100" step="1" value="25" aria-labelledby="consult-label" aria-describedby="rate-guide">
             <div class="number-field">
-              <input id="consult-rate" type="text" inputmode="decimal" value="25" aria-describedby="consult-unit">
+              <input id="consult-rate" type="text" inputmode="decimal" value="25" aria-describedby="consult-unit rate-guide">
               <span id="consult-unit">%</span>
             </div>
           </div>
           <div class="field">
-            <label for="inquiry-rate" id="inquiry-label">觸及轉詢問率</label>
-            <input class="slider" id="inquiry-slider" type="range" min="0.1" max="20" step="0.1" value="2" aria-labelledby="inquiry-label">
+            <label for="inquiry-rate" id="inquiry-label">看到後會來問</label>
+            <input class="slider" id="inquiry-slider" type="range" min="0.1" max="20" step="0.1" value="2" aria-labelledby="inquiry-label" aria-describedby="rate-guide">
             <div class="number-field">
-              <input id="inquiry-rate" type="text" inputmode="decimal" value="2" aria-describedby="inquiry-unit">
+              <input id="inquiry-rate" type="text" inputmode="decimal" value="2" aria-describedby="inquiry-unit rate-guide">
               <span id="inquiry-unit">%</span>
             </div>
           </div>
         </div>
 
         <p id="input-error" class="input-error" hidden></p>
-        <noscript><p class="input-error">請在瀏覽器啟用 JavaScript，以便更新計算結果。</p></noscript>
+        <noscript><p class="input-error">瀏覽器要開啟 JavaScript，結果才會跟著變。</p></noscript>
       </form>
 
       <section class="results" aria-labelledby="results-title">
         <div class="panel-heading">
-          <h2 id="results-title">每月反推結果</h2>
-          <p class="rounding">逐步向上取整</p>
+          <h2 id="results-title">一個月大概要多少？</h2>
         </div>
 
         <dl class="first-steps">
           <div class="metric">
-            <dt>成交</dt>
-            <dd><strong class="value" id="deals">5</strong><span>筆</span></dd>
+            <dt>賣出</dt>
+            <dd><strong class="value" id="deals">5</strong><span>單</span></dd>
           </div>
           <div class="metric">
-            <dt>有效諮詢</dt>
+            <dt>聊過</dt>
             <dd><strong class="value" id="consultations">25</strong><span>次</span></dd>
           </div>
           <div class="metric">
-            <dt>詢問</dt>
+            <dt>有人來問</dt>
             <dd><strong class="value" id="inquiries">100</strong><span>次</span></dd>
           </div>
         </dl>
 
         <dl class="reach">
-          <dt>所需觸及<span class="reach-note">含尚未追蹤者</span></dt>
+          <dt>看到內容<span class="reach-note">包含沒追蹤你的人</span></dt>
           <dd><strong class="value" id="reach">5,000</strong><span>人</span></dd>
         </dl>
       </section>
     </div>
 
     <section class="assumptions" aria-labelledby="assumptions-title">
-      <h2 id="assumptions-title">計算假設</h2>
+      <h2 id="assumptions-title">怎麼算的？</h2>
       <div>
-        <p>先用營收目標除以單價。每一步都向上取整，再拿整數除以對應的轉換率。</p>
-        <p>以固定單價與轉換率估算。觸及指看到內容的人，同一人看到多次仍以一人計。</p>
+        <p>先把一個月想賣的金額除以賣一次收的錢，算出要賣幾單。再算要聊幾次、有幾次有人來問，最後算要多少人看到。</p>
+        <p>每一步遇到小數就進到下一個整數。比如算出 5.2 單，就需要賣 6 單。</p>
+        <p>「聊過」是指和對方談過他想解決的問題。同一個人看到好幾次，只算 1 人。</p>
       </div>
     </section>
 
@@ -637,10 +638,10 @@
     }
 
     function validationMessage(value, index) {
-      if (index === 0) return value ? '' : '請輸入大於或等於 0 的月營收目標。';
-      if (index === 1) return value?.units > 0n ? '' : '請輸入大於 0 的單筆成交金額。';
+      if (index === 0) return value ? '' : '一個月想賣多少錢？請填 0 元或更多。';
+      if (index === 1) return value?.units > 0n ? '' : '賣一次收的錢要比 0 元多。';
       if (value?.units > 0n && value.units <= 100n * value.scale) return '';
-      return `「${fields[index].labels[0].textContent}」請輸入大於 0、且不超過 100 的百分比。`;
+      return `「${fields[index].labels[0].textContent}」要比 0% 大，最多是 100%。`;
     }
 
     function update(announce = true) {
@@ -652,7 +653,8 @@
       fields.forEach((input, index) => {
         input.setAttribute('aria-invalid', String(Boolean(messages[index])));
         const unit = input.nextElementSibling.id;
-        input.setAttribute('aria-describedby', index === firstError ? `${unit} input-error` : unit);
+        const description = index < 2 ? unit : `${unit} rate-guide`;
+        input.setAttribute('aria-describedby', index === firstError ? `${description} input-error` : description);
 
         const slider = sliders[index];
         const minimum = Number(slider.min);
@@ -676,7 +678,7 @@
         announceTimer = setTimeout(() => {
           const [deals, consultations, inquiries, reach] = numbers;
           announcement.textContent = message ||
-            `每月需要成交 ${deals} 筆、有效諮詢 ${consultations} 次、詢問 ${inquiries} 次，觸及 ${reach} 人。`;
+            `一個月大概要賣 ${deals} 單、聊 ${consultations} 次、有人來問 ${inquiries} 次，讓 ${reach} 人看到內容。`;
         }, 300);
       }
     }
