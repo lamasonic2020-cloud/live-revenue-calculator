@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAJElEQVR4nGNQQwMMZAr8//8fReA/HOBSQawtUH3YDUVXQalfAJwOQSH6eY8kAAAAAElFTkSuQmCC">
+  <title>你的生意，真的需要那麼多粉絲嗎？｜直播現場計算器</title>
+  <style>
+    :root {
+      --paper: #f4f4f4;
+      --white: #ffffff;
+      --ink: #171717;
+      --muted: #555555;
+      --line: #d0d0d0;
+      --accent: #343434;
+      --error-ink: #202020;
+      --result: #171717;
+      --result-line: #555555;
+      --soft-white: #dedede;
+      --serif: "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", "PMingLiU", serif;
+      --sans: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 1rem / 1.55 var(--sans);
+    }
+
+    h1, h2, p, dl, dd { margin: 0; }
+
+    .page {
+      width: min(100% - 6rem, 78rem);
+      margin-inline: auto;
+      padding-block: 1.5rem 2.5rem;
+    }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding-block: .5rem 1rem;
+      border-bottom: 1px solid var(--line);
+      font-size: .9375rem;
+      font-weight: 750;
+      letter-spacing: .09em;
+    }
+
+    .masthead::before {
+      content: "";
+      width: 1.4rem;
+      height: .25rem;
+      background: var(--accent);
+    }
+
+    .intro {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 2rem;
+      padding-block: 2rem 2.25rem;
+    }
+
+    h1 {
+      font: 800 clamp(2.5rem, 5vw, 4.65rem) / 1.17 var(--serif);
+      letter-spacing: -.045em;
+    }
+
+    h1 span {
+      display: block;
+      color: var(--accent);
+    }
+
+    .intro p {
+      max-width: 19em;
+      margin-bottom: .5rem;
+      border-left: 2px solid var(--accent);
+      padding-left: 1rem;
+      color: var(--muted);
+      font-size: 1.0625rem;
+      line-height: 1.7;
+    }
+
+    .calculator {
+      display: grid;
+      grid-template-columns: minmax(27rem, 7fr) minmax(0, 9fr);
+      grid-template-areas: "inputs results";
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    .inputs, .results {
+      min-width: 0;
+      padding: 1.5rem 1.75rem 1.75rem;
+    }
+
+    .inputs {
+      grid-area: inputs;
+      border: 1px solid var(--line);
+      background: var(--white);
+    }
+
+    .results {
+      grid-area: results;
+      background: var(--result);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem;
+      min-height: 2.75rem;
+      padding-bottom: .75rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .results .panel-heading { border-color: var(--result-line); }
+
+    h2 {
+      font-size: 1.3125rem;
+      font-weight: 750;
+      letter-spacing: .015em;
+    }
+
+    .reset {
+      min-height: 2.75rem;
+      padding: .35rem .75rem;
+      border: 1px solid var(--line);
+      border-radius: .2rem;
+      background: transparent;
+      color: var(--accent);
+      font: 700 .875rem / 1.4 var(--sans);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .reset:hover {
+      border-color: var(--accent);
+      background: #eeeeee;
+    }
+
+    .reset:active { background: #e0e0e0; }
+
+    .fields {
+      display: grid;
+      gap: .5rem;
+      margin-top: .875rem;
+    }
+
+    .fields + .fields {
+      margin-top: .875rem;
+      padding-top: .875rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .field {
+      display: grid;
+      grid-template-areas: "label slider number";
+      grid-template-columns: minmax(8rem, 1fr) minmax(0, 1.35fr) minmax(9.5rem, .8fr);
+      align-items: center;
+      gap: .75rem;
+    }
+
+    label {
+      grid-area: label;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+
+    .number-field {
+      grid-area: number;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      min-height: 2.75rem;
+      border: 1px solid #8a8a8a;
+      border-radius: .2rem;
+      background: #f8f8f8;
+    }
+
+    .number-field:focus-within {
+      border-color: var(--accent);
+      background: var(--white);
+    }
+
+    .number-field input {
+      flex: 1;
+      width: 0;
+      min-width: 0;
+      min-height: 2.625rem;
+      border: 0;
+      border-radius: .125rem 0 0 .125rem;
+      padding: .35rem .25rem .35rem .375rem;
+      background: transparent;
+      color: var(--ink);
+      font: 700 1.125rem / 1.2 var(--sans);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .slider {
+      grid-area: slider;
+      appearance: none;
+      width: 100%;
+      min-width: 0;
+      height: 2.75rem;
+      margin: 0;
+      background: transparent;
+      cursor: ew-resize;
+      touch-action: pan-y;
+      --track: linear-gradient(to right, var(--accent) var(--fill, 0%), #cecece var(--fill, 0%));
+    }
+
+    .slider::-webkit-slider-runnable-track {
+      height: .375rem;
+      border-radius: 1rem;
+      background: var(--track);
+    }
+
+    .slider::-moz-range-track {
+      height: .375rem;
+      border-radius: 1rem;
+      background: var(--track);
+    }
+
+    .slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-top: -.4375rem;
+      border: 2px solid var(--white);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .slider::-moz-range-thumb {
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid var(--white);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .number-field > span {
+      flex: 0 0 1.85rem;
+      color: var(--muted);
+      font-size: .875rem;
+      text-align: center;
+      padding-right: .35rem;
+    }
+
+    :where(input, button):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .number-field:has([aria-invalid="true"]) {
+      border-color: var(--accent);
+      background: #e9e9e9;
+    }
+
+    .input-error {
+      margin-top: .75rem;
+      color: var(--error-ink);
+      font-size: .875rem;
+      font-weight: 700;
+    }
+
+    .rounding {
+      color: var(--soft-white);
+      font-size: .875rem;
+      text-align: right;
+    }
+
+    .first-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+      padding-block: 1.5rem;
+    }
+
+    .metric { min-width: 0; }
+
+    .first-steps .metric + .metric {
+      border-left: 1px solid var(--result-line);
+      padding-left: clamp(.75rem, 1.75vw, 1.625rem);
+    }
+
+    .metric dt { font-weight: 650; }
+
+    .first-steps dt {
+      margin-bottom: .375rem;
+      color: var(--soft-white);
+    }
+
+    .metric dd, .reach dd {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0 .4rem;
+    }
+
+    .first-steps dd > span {
+      color: var(--soft-white);
+      font-size: .9375rem;
+    }
+
+    .value {
+      min-width: 0;
+      font-size: clamp(2.25rem, 4.2vw, 4.125rem);
+      font-weight: 800;
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1;
+      letter-spacing: -.065em;
+      overflow-wrap: anywhere;
+    }
+
+    .reach {
+      display: grid;
+      grid-template-columns: minmax(7em, 1fr) minmax(0, 2fr);
+      align-items: center;
+      gap: .375rem 1rem;
+      flex: 1;
+      min-height: 7.3rem;
+      margin-top: auto;
+      padding: 1.25rem 1.5rem;
+      background: var(--accent);
+    }
+
+    .reach dt {
+      font-size: 1.1875rem;
+      letter-spacing: .035em;
+    }
+
+    .reach-note {
+      display: block;
+      margin-top: .375rem;
+      color: #e3e3e3;
+      font-size: .875rem;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .reach dd { justify-content: flex-end; }
+
+    .reach .value { font-size: clamp(3rem, 6.2vw, 6rem); }
+
+    .reach dd > span {
+      color: #f2f2f2;
+      font-size: 1.125rem;
+    }
+
+    .assumptions {
+      display: grid;
+      grid-template-columns: minmax(7em, 1fr) minmax(0, 6fr);
+      gap: 1rem;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .assumptions h2 {
+      font-size: 1rem;
+      letter-spacing: .06em;
+    }
+
+    .assumptions p {
+      color: var(--muted);
+      font-size: .9375rem;
+    }
+
+    .assumptions p + p { margin-top: .25rem; }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 62rem) {
+      .page { width: calc(100% - 3rem); }
+
+      .inputs, .results { padding-inline: 1.25rem; }
+
+      .intro p { font-size: 1rem; }
+
+      .reach { padding-inline: 1rem; }
+    }
+
+    @media (max-width: 55rem) {
+      .page {
+        width: min(100% - 2rem, 40rem);
+        padding-top: .875rem;
+      }
+
+      .masthead { padding-bottom: .75rem; }
+
+      .intro {
+        display: block;
+        padding-block: 1.5rem;
+      }
+
+      h1 { font-size: clamp(2.25rem, 7.65vw, 4rem); }
+
+      .intro p {
+        margin-top: .875rem;
+        margin-bottom: 0;
+        max-width: none;
+        padding-left: .75rem;
+      }
+
+      .calculator {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .inputs, .results { padding: 1rem; }
+
+      .field {
+        grid-template-areas: "label number" "slider slider";
+        grid-template-columns: minmax(0, 1fr) minmax(9.5rem, 44%);
+        gap: 0 .75rem;
+      }
+
+      .results { order: -1; }
+
+      .results .panel-heading { min-height: 2.25rem; }
+
+      .first-steps { padding-block: .75rem; }
+
+      .reach {
+        min-height: 4.75rem;
+        padding-block: .75rem;
+      }
+
+      .assumptions {
+        grid-template-columns: 1fr;
+        gap: .375rem;
+        margin-top: 1.25rem;
+      }
+    }
+
+    @media (max-width: 55rem) and (min-height: 38rem) {
+      .calculator:not(:has(.number-field input:focus)) .results {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+
+      .field :is(input, label), .reset { scroll-margin-top: 16rem; }
+    }
+
+    @media (max-width: 26rem) {
+      .intro p, label { font-size: .9375rem; }
+
+      .field { grid-template-columns: minmax(0, 1fr) minmax(9.25rem, 43%); }
+
+      .number-field input { font-size: 1rem; }
+
+      .first-steps dt, .first-steps dd > span, .rounding, .reach-note {
+        font-size: .8125rem;
+      }
+
+      .reach { gap: .375rem .5rem; }
+
+      .reach .value { font-size: clamp(2.375rem, 11vw, 3.25rem); }
+    }
+
+    @media (max-width: 22.5rem) {
+      h1 { font-size: clamp(1.875rem, 9.4vw, 2.125rem); }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">直播現場計算器</header>
+
+    <div class="intro">
+      <h1>你的生意，真的需要<span>那麼多粉絲嗎？</span></h1>
+      <p>拖動拉桿試算，也可直接輸入金額與轉換率。</p>
+    </div>
+
+    <div class="calculator">
+      <form id="assumptions-form" class="inputs" aria-labelledby="inputs-title" autocomplete="off">
+        <div class="panel-heading">
+          <h2 id="inputs-title">輸入條件</h2>
+          <button class="reset" id="reset-values" type="button">重設預設值</button>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="revenue" id="revenue-label">月營收目標</label>
+            <input class="slider" id="revenue-slider" type="range" min="0" max="1000000" step="10000" value="300000" aria-labelledby="revenue-label">
+            <div class="number-field">
+              <input id="revenue" type="text" inputmode="decimal" value="300,000" aria-describedby="revenue-unit">
+              <span id="revenue-unit">元</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="price" id="price-label">單筆成交金額</label>
+            <input class="slider" id="price-slider" type="range" min="1000" max="200000" step="1000" value="60000" aria-labelledby="price-label">
+            <div class="number-field">
+              <input id="price" type="text" inputmode="decimal" value="60,000" aria-describedby="price-unit">
+              <span id="price-unit">元</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fields">
+          <div class="field">
+            <label for="close-rate" id="close-label">有效諮詢成交率</label>
+            <input class="slider" id="close-slider" type="range" min="1" max="100" step="1" value="20" aria-labelledby="close-label">
+            <div class="number-field">
+              <input id="close-rate" type="text" inputmode="decimal" value="20" aria-describedby="close-unit">
+              <span id="close-unit">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="consult-rate" id="consult-label">詢問轉有效諮詢率</label>
+            <input class="slider" id="consult-slider" type="range" min="1" max="100" step="1" value="25" aria-labelledby="consult-label">
+            <div class="number-field">
+              <input id="consult-rate" type="text" inputmode="decimal" value="25" aria-describedby="consult-unit">
+              <span id="consult-unit">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inquiry-rate" id="inquiry-label">觸及轉詢問率</label>
+            <input class="slider" id="inquiry-slider" type="range" min="0.1" max="20" step="0.1" value="2" aria-labelledby="inquiry-label">
+            <div class="number-field">
+              <input id="inquiry-rate" type="text" inputmode="decimal" value="2" aria-describedby="inquiry-unit">
+              <span id="inquiry-unit">%</span>
+            </div>
+          </div>
+        </div>
+
+        <p id="input-error" class="input-error" hidden></p>
+        <noscript><p class="input-error">請在瀏覽器啟用 JavaScript，以便更新計算結果。</p></noscript>
+      </form>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="panel-heading">
+          <h2 id="results-title">每月反推結果</h2>
+          <p class="rounding">逐步向上取整</p>
+        </div>
+
+        <dl class="first-steps">
+          <div class="metric">
+            <dt>成交</dt>
+            <dd><strong class="value" id="deals">5</strong><span>筆</span></dd>
+          </div>
+          <div class="metric">
+            <dt>有效諮詢</dt>
+            <dd><strong class="value" id="consultations">25</strong><span>次</span></dd>
+          </div>
+          <div class="metric">
+            <dt>詢問</dt>
+            <dd><strong class="value" id="inquiries">100</strong><span>次</span></dd>
+          </div>
+        </dl>
+
+        <dl class="reach">
+          <dt>所需觸及<span class="reach-note">含尚未追蹤者</span></dt>
+          <dd><strong class="value" id="reach">5,000</strong><span>人</span></dd>
+        </dl>
+      </section>
+    </div>
+
+    <section class="assumptions" aria-labelledby="assumptions-title">
+      <h2 id="assumptions-title">計算假設</h2>
+      <div>
+        <p>先用營收目標除以單價。每一步都向上取整，再拿整數除以對應的轉換率。</p>
+        <p>以固定單價與轉換率估算。觸及指看到內容的人，同一人看到多次仍以一人計。</p>
+      </div>
+    </section>
+
+    <p class="visually-hidden" id="announcement" role="status" aria-atomic="true"></p>
+  </main>
+
+  <script>
+    const form = document.getElementById('assumptions-form');
+    const error = document.getElementById('input-error');
+    const announcement = document.getElementById('announcement');
+    const fields = Array.from(form.querySelectorAll('input[type="text"]'));
+    const sliders = Array.from(form.querySelectorAll('input[type="range"]'));
+    const resultValues = ['deals', 'consultations', 'inquiries', 'reach']
+      .map(id => document.getElementById(id));
+    const format = new Intl.NumberFormat('zh-TW');
+    let announceTimer;
+
+    function readDecimal(input, isAmount) {
+      let text = input.value.trim().normalize('NFKC');
+      if (isAmount) text = text.replaceAll(',', '');
+      else text = text.replace(/\s*%$/, '');
+
+      const parts = /^(\d*)(?:\.(\d*))?$/.exec(text);
+      if (!parts) return null;
+
+      const [, whole, fraction = ''] = parts;
+      if (!whole && !fraction) return null;
+
+      return {
+        units: BigInt(whole + fraction),
+        scale: 10n ** BigInt(fraction.length),
+        display: format.format(BigInt(whole || '0')) + (fraction ? '.' + fraction : '')
+      };
+    }
+
+    // Exact integer arithmetic keeps a whole-number result from rounding up by mistake.
+    function divideUp(numerator, denominator) {
+      return (numerator + denominator - 1n) / denominator;
+    }
+
+    function estimate(revenue, price, ...rates) {
+      const deals = divideUp(revenue.units * price.scale, revenue.scale * price.units);
+      const results = [deals];
+      for (const rate of rates) {
+        const required = results.at(-1);
+        results.push(divideUp(required * rate.scale * 100n, rate.units));
+      }
+      return results.map(value => format.format(value));
+    }
+
+    function validationMessage(value, index) {
+      if (index === 0) return value ? '' : '請輸入大於或等於 0 的月營收目標。';
+      if (index === 1) return value?.units > 0n ? '' : '請輸入大於 0 的單筆成交金額。';
+      if (value?.units > 0n && value.units <= 100n * value.scale) return '';
+      return `「${fields[index].labels[0].textContent}」請輸入大於 0、且不超過 100 的百分比。`;
+    }
+
+    function update(announce = true) {
+      const values = fields.map((input, index) => readDecimal(input, index < 2));
+      const messages = values.map(validationMessage);
+      const firstError = messages.findIndex(Boolean);
+      const message = messages[firstError] || '';
+
+      fields.forEach((input, index) => {
+        input.setAttribute('aria-invalid', String(Boolean(messages[index])));
+        const unit = input.nextElementSibling.id;
+        input.setAttribute('aria-describedby', index === firstError ? `${unit} input-error` : unit);
+
+        const slider = sliders[index];
+        const minimum = Number(slider.min);
+        const maximum = Number(slider.max);
+        if (!messages[index]) {
+          const value = Number(values[index].display.replaceAll(',', ''));
+          slider.value = Math.max(minimum, Math.min(maximum, value));
+        }
+        const position = 100 * (slider.valueAsNumber - minimum) / (maximum - minimum);
+        slider.style.setProperty('--fill', `${position}%`);
+        slider.setAttribute('aria-valuetext', format.format(slider.valueAsNumber) + input.nextElementSibling.textContent);
+      });
+
+      const numbers = message ? ['—', '—', '—', '—'] : estimate(...values);
+      resultValues.forEach((element, index) => { element.textContent = numbers[index]; });
+      error.textContent = message;
+      error.hidden = !message;
+
+      clearTimeout(announceTimer);
+      if (announce) {
+        announceTimer = setTimeout(() => {
+          const [deals, consultations, inquiries, reach] = numbers;
+          announcement.textContent = message ||
+            `每月需要成交 ${deals} 筆、有效諮詢 ${consultations} 次、詢問 ${inquiries} 次，觸及 ${reach} 人。`;
+        }, 300);
+      }
+    }
+
+    fields.forEach((input, index) => {
+      input.addEventListener('blur', () => {
+        const value = readDecimal(input, index < 2);
+        if (!validationMessage(value, index)) input.value = value.display;
+      });
+    });
+
+    form.addEventListener('input', event => {
+      const index = sliders.indexOf(event.target);
+      if (index >= 0) fields[index].value = format.format(event.target.valueAsNumber);
+      update();
+    });
+    form.addEventListener('submit', event => event.preventDefault());
+    document.getElementById('reset-values').addEventListener('click', () => {
+      form.reset();
+      update();
+    });
+    window.addEventListener('pageshow', () => update(false));
+    update(false);
+  </script>
+</body>
+</html>
